@@ -5,12 +5,12 @@ und als **Checkliste** für den Projektfortschritt.
 
 
 ---
-- [ ] **Projektabgabe** (14.09.2025, 23:59)  
-  - Entwurfsskizze (Klassendiagramm)  
-  - Eclipse-Projekt (ZIP, lauffähig unter Eclipse 2023-03 + Java 11)  
-  - Testbeispiele (PDF, Screenshots)  
-  - Keine externen Bibliotheken oder Build-Tools  
-  - Framework: **Swing**
+-    **Projektabgabe** (14.09.2025, 23:59)  
+  - [ ] Entwurfsskizze (Klassendiagramm)  
+  - [ ] Eclipse-Projekt (ZIP, lauffähig unter Eclipse 2023-03 + Java 11)  
+  - [ ] Testbeispiele (PDF, Screenshots)  
+  - [ ] Keine externen Bibliotheken oder Build-Tools  
+  - [ ] Framework: **Swing**
 
 ---
 
@@ -25,14 +25,14 @@ und als **Checkliste** für den Projektfortschritt.
 ## ✅ Bewertungskriterien
 
 ### 1. Selbständigkeit
-- [ ] Eigenständige Programmierung
-- [ ] Fremdquellen klar angeben und kennzeichnen (inkl. KI-generierter Code)
-- [ ] Anteil fremder Teile gering halten
+- Eigenständige Programmierung
+- Fremdquellen klar angeben und kennzeichnen (inkl. KI-generierter Code)
+- Anteil fremder Teile gering halten
 
 ### 2. Funktionalität
-- [ ] Mindestanforderungen erfüllen
-- [ ] Erweiterungen/Funktionen steigern die Bewertung
-- [ ] Funktionierende Teile deutlich dokumentieren
+- Mindestanforderungen erfüllen
+- Erweiterungen/Funktionen steigern die Bewertung
+- Funktionierende Teile deutlich dokumentieren
 
 ### 3. Aufbau & Programmierstil
 - [ ] Objektorientierte Struktur (mehr als 5 Klassen)  
@@ -51,20 +51,6 @@ und als **Checkliste** für den Projektfortschritt.
 
 ### 5. Dokumentation
 - [ ] Vollständige Abgabe aller geforderten Dokumente
-
----
-
-## 📋 Fortschrittsübersicht
-| Aufgabe                        | Status |
-|--------------------------------|--------|
-| Zulassungsvoraussetzungen geprüft | ⬜ |
-| Projekt gewählt                 | ⬜ |
-| Deckblatt erstellt & hochgeladen| ⬜ |
-| Klassendiagramm fertig          | ⬜ |
-| Programm vollständig umgesetzt  | ⬜ |
-| Tests durchgeführt              | ⬜ |
-| Abgabepaket erstellt & geprüft  | ⬜ |
-| Endabgabe hochgeladen           | ⬜ |
 
 ---
 
