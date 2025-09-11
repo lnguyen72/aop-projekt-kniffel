@@ -2,7 +2,7 @@ package model;
 
 import java.util.Random;
 
-public class Die {
+public class Dice {
     private final Random random = new Random();
     private int value;
     private boolean held;

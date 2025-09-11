@@ -1,0 +1,79 @@
+# Java build outputs
+*.class
+*.jar
+*.war
+*.ear
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
+
+# Build directories
+target/
+build/
+out/
+bin/
+
+# Gradle
+.gradle/
+**/.gradle/
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.properties
+gradle/wrapper/gradle-wrapper.jar
+
+# Maven
+.mvn/
+.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Test reports
+surefire-reports/
+failsafe-reports/
+
+# Coverage
+jacoco.exec
+cobertura.ser
+
+# Logs
+*.log
+logs/
+log/
+
+# IDE settings
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+.factorypath
+.vscode/
+
+# Eclipse specific
+.metadata/
+.recommenders/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+~$*
+.#*
+
+# Other caches
+.cache/
+.sonar/
+.scannerwork/
+

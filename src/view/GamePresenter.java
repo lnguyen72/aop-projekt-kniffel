@@ -1,6 +1,6 @@
 package view;
 
-import model.Die;
+import model.Dice;
 import model.Game;
 import model.Player;
 import model.ScoreCategory;
@@ -20,7 +20,7 @@ public class GamePresenter {
         view.updateScores();
     }
 
-    // 🎲 Würfeln
+    //  Würfeln
     public void onRollDice() {
         try {
             game.rollDice();
@@ -30,7 +30,7 @@ public class GamePresenter {
         }
     }
 
-    // ✅ Kategorie eintragen
+    //  Kategorie eintragen
     public void onCategorySelected(ScoreCategory category) {
         try {
             game.scoreCurrentPlayer(category);
@@ -49,19 +49,19 @@ public class GamePresenter {
         }
     }
 
-    // 🎯 Würfel halten/freigeben
+    //  Würfel halten/freigeben
     public void onToggleHoldDie(int index) {
-        Die die = game.getDiceSet().getDie(index);
+        Dice die = game.getDiceSet().getDice(index);
         die.setHeld(!die.isHeld());
         view.updateDice(game.getDiceValues());
     }
 
-    // 🔍 Status eines Würfels abfragen
+    //  Status eines Würfels abfragen
     public boolean isDieHeld(int index) {
-        return game.getDiceSet().getDie(index).isHeld();
+        return game.getDiceSet().getDice(index).isHeld();
     }
 
-    // 🔄 Neues Spiel starten
+    //  Neues Spiel starten
     public void onRestartGame() {
         game.reset();
         view.updateScores();

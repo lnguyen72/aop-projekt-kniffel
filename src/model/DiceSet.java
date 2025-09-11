@@ -4,39 +4,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DiceSet {
-    private final List<Die> dice = new ArrayList<>();
+    private final List<Dice> dice = new ArrayList<>();
 
     public DiceSet() {
-        for (int i = 0; i < 5; i++) dice.add(new Die());
+        for (int i = 0; i < 5; i++) dice.add(new Dice());
     }
 
-    public List<Die> getDice() {
+    public List<Dice> getDice() {
         return dice;
     }
 
     public int[] getValues() {
-        return dice.stream().mapToInt(Die::getValue).toArray();
+        return dice.stream().mapToInt(Dice::getValue).toArray();
     }
 
     public void rollUnheld() {
-        for (Die die : dice) {
-            if (!die.isHeld()) die.roll();
+        for (Dice dice : dice) {
+            if (!dice.isHeld()) dice.roll();
         }
     }
 
     public void resetHolds() {
-        for (Die die : dice) {
-            die.setHeld(false);
+        for (Dice dice : dice) {
+            dice.setHeld(false);
         }
     }
 
     public void resetValues() {
-        for (Die die : dice) {
-            die.setValue(0); // Optional: Würfel leer darstellen
+        for (Dice dice : dice) {
+            dice.setValue(0); // Optional: Würfel leer darstellen
         }
     }
 
-    public Die getDie(int index) {
+    public Dice getDice(int index) {
         return dice.get(index);
     }
 }
