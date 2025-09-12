@@ -33,7 +33,7 @@ public class MainWindow extends JFrame implements GameView {
     private void initComponents() {
         setLayout(new BorderLayout());
 
-        // 🌟 TopPanel: aktueller Spieler + Würfel
+        //  TopPanel: aktueller Spieler + Würfel
         JPanel topPanel = new JPanel();
         topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
 
@@ -41,7 +41,7 @@ public class MainWindow extends JFrame implements GameView {
         currentPlayerLabel.setAlignmentX(CENTER_ALIGNMENT);
         topPanel.add(currentPlayerLabel);
 
-        // 🎲 Würfelanzeige
+        //  Würfelanzeige
         JPanel dicePanel = new JPanel();
         for (int i = 0; i < diceLabels.length; i++) {
             final int index = i;
@@ -63,7 +63,7 @@ public class MainWindow extends JFrame implements GameView {
         topPanel.add(dicePanel);
         add(topPanel, BorderLayout.NORTH);
 
-        // ⚙️ BottomPanel: Roll-Button + Restart-Button
+        //  BottomPanel: Roll-Button + Restart-Button
         JPanel bottomPanel = new JPanel(new BorderLayout());
 
         rollButton.addActionListener(e -> {
@@ -79,7 +79,7 @@ public class MainWindow extends JFrame implements GameView {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    // ⭐ Tabelle initialisieren
+    //  Tabelle initialisieren
     public void initScoreTable(List<Player> players) {
         scoreTableModel = new ScoreTableModel(players);
         scoreTable = new JTable(scoreTableModel);
@@ -90,7 +90,7 @@ public class MainWindow extends JFrame implements GameView {
         scoreTable.setShowGrid(true);
         scoreTable.setGridColor(Color.GRAY);
 
-        // 🎯 Custom Renderer für Zebra-Streifen + Highlight aktueller Spieler
+        //  Custom Renderer für Zebra-Streifen + Highlight aktueller Spieler
         scoreTable.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table,
@@ -117,7 +117,7 @@ public class MainWindow extends JFrame implements GameView {
             }
         });
 
-        // 🎯 MouseListener für Kategorieauswahl
+        //  MouseListener für Kategorieauswahl
         scoreTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent evt) {

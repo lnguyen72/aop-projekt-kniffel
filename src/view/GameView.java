@@ -6,6 +6,6 @@ public interface GameView {
     void showMessage(String message);
     void setPresenter(GamePresenter presenter);
 
-    // 🧍‍♂️ neuen Spieler anzeigen
+    //  neuen Spieler anzeigen
     void setCurrentPlayer(String playerName);
 }

@@ -57,7 +57,7 @@ public class Game {
                 .orElse(null);
     }
 
-    // ⭐ Alles zurücksetzen
+    //  Alles zurücksetzen
     public void reset() {
         currentPlayerIndex = 0;
         rollCount = 0;
