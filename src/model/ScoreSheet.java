@@ -28,7 +28,7 @@ public class ScoreSheet {
         scores.clear();
     }
 
-    // ⭐ Summe aller Punkte
+    //  Summe aller Punkte
     public int getTotalScore() {
         return scores.values().stream().mapToInt(Integer::intValue).sum();
     }
