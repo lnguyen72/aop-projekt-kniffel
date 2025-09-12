@@ -6,81 +6,70 @@ public class ScoreCalculator {
 
     public int calculateScore(ScoreCategory category, List<Integer> diceValues) {
         switch (category) {
-            case ONES: return calcNumber(diceValues, 1);
-            case TWOS: return calcNumber(diceValues, 2);
-            case THREES: return calcNumber(diceValues, 3);
-            case FOURS: return calcNumber(diceValues, 4);
-            case FIVES: return calcNumber(diceValues, 5);
-            case SIXES: return calcNumber(diceValues, 6);
-            case THREE_OF_A_KIND: return calcOfAKind(diceValues, 3);
-            case FOUR_OF_A_KIND: return calcOfAKind(diceValues, 4);
-            case FULL_HOUSE: return calcFullHouse(diceValues);
-            case SMALL_STRAIGHT: return calcSmallStraight(diceValues);
-            case LARGE_STRAIGHT: return calcLargeStraight(diceValues);
-            case KNIFFEL: return calcKniffel(diceValues);
+            case EINSEN: return calcNumber(diceValues, 1);
+            case ZWEIEN: return calcNumber(diceValues, 2);
+            case DREIEN: return calcNumber(diceValues, 3);
+            case VIEREN: return calcNumber(diceValues, 4);
+            case FUENFEN: return calcNumber(diceValues, 5);
+            case SECHSEN: return calcNumber(diceValues, 6);
+            case DREIERPASCH: return calcOfAKind(diceValues, 3);
+            case VIERERPASCH: return calcOfAKind(diceValues, 4);
+            case FULL_HOUSE: return calcFullHouse(diceValues) ? 25 : 0;
+            case KLEINE_STRASSE: return hasSmallStraight(diceValues) ? 30 : 0;
+            case GROSSE_STRASSE: return hasLargeStraight(diceValues) ? 40 : 0;
+            case KNIFFEL: return isYahtzee(diceValues) ? 50 : 0;
             case CHANCE: return calcChance(diceValues);
             default: return 0;
         }
     }
 
-    // Einser, Zweier, Dreier usw.
     private int calcNumber(List<Integer> dice, int number) {
-        return dice.stream().filter(v -> v == number).mapToInt(Integer::intValue).sum();
+        int sum = 0;
+        for (int v : dice) if (v == number) sum += v;
+        return sum;
     }
 
-    // Dreierpasch oder Viererpasch
-    private int calcOfAKind(List<Integer> dice, int countNeeded) {
-        Map<Integer, Long> freq = getFrequencies(dice);
-        for (long freqCount : freq.values()) {
-            if (freqCount >= countNeeded) {
-                return dice.stream().mapToInt(Integer::intValue).sum();
+    private int calcOfAKind(List<Integer> dice, int count) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int v : dice) freq.put(v, freq.getOrDefault(v, 0) + 1);
+        for (Map.Entry<Integer, Integer> e : freq.entrySet()) {
+            if (e.getValue() >= count) {
+                int sum = 0;
+                for (int v : dice) sum += v;
+                return sum;
             }
         }
         return 0;
     }
 
-    // Full House (3 + 2)
-    private int calcFullHouse(List<Integer> dice) {
-        Map<Integer, Long> freq = getFrequencies(dice);
-        boolean hasThree = freq.containsValue(3L);
-        boolean hasTwo = freq.containsValue(2L);
-        return (hasThree && hasTwo) ? 25 : 0;
+    private boolean calcFullHouse(List<Integer> dice) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int v : dice) freq.put(v, freq.getOrDefault(v, 0) + 1);
+        return freq.containsValue(3) && freq.containsValue(2);
     }
 
-    // Kleine Straße (4 aufeinanderfolgende Zahlen)
-    private int calcSmallStraight(List<Integer> dice) {
-        Set<Integer> unique = new HashSet<>(dice);
-        if (unique.containsAll(Arrays.asList(1,2,3,4))) return 30;
-        if (unique.containsAll(Arrays.asList(2,3,4,5))) return 30;
-        if (unique.containsAll(Arrays.asList(3,4,5,6))) return 30;
-        return 0;
+    private boolean hasSmallStraight(List<Integer> dice) {
+        Set<Integer> set = new HashSet<>(dice);
+        return (set.contains(1) && set.contains(2) && set.contains(3) && set.contains(4)) ||
+               (set.contains(2) && set.contains(3) && set.contains(4) && set.contains(5)) ||
+               (set.contains(3) && set.contains(4) && set.contains(5) && set.contains(6));
     }
 
-    // Große Straße (5 aufeinanderfolgende Zahlen)
-    private int calcLargeStraight(List<Integer> dice) {
-        Set<Integer> unique = new HashSet<>(dice);
-        if (unique.containsAll(Arrays.asList(1,2,3,4,5))) return 40;
-        if (unique.containsAll(Arrays.asList(2,3,4,5,6))) return 40;
-        return 0;
+    private boolean hasLargeStraight(List<Integer> dice) {
+        Set<Integer> set = new HashSet<>(dice);
+        return (set.containsAll(Arrays.asList(1,2,3,4,5)) ||
+                set.containsAll(Arrays.asList(2,3,4,5,6)));
     }
 
-    // Kniffel (5 gleiche Zahlen)
-    private int calcKniffel(List<Integer> dice) {
-        Map<Integer, Long> freq = getFrequencies(dice);
-        return freq.containsValue(5L) ? 50 : 0;
+    private boolean isYahtzee(List<Integer> dice) {
+        int first = dice.get(0);
+        for (int v : dice) if (v != first) return false;
+        return true;
     }
 
-    // Chance (Summe aller Würfel)
     private int calcChance(List<Integer> dice) {
-        return dice.stream().mapToInt(Integer::intValue).sum();
-    }
-
-    // Hilfsmethode: Häufigkeiten zählen
-    private Map<Integer, Long> getFrequencies(List<Integer> dice) {
-        Map<Integer, Long> freq = new HashMap<>();
-        for (int v : dice) {
-            freq.put(v, freq.getOrDefault(v, 0L) + 1);
-        }
-        return freq;
+        int sum = 0;
+        for (int v : dice) sum += v;
+        return sum;
     }
 }
