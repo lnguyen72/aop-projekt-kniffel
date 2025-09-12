@@ -1,42 +1,37 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Random;
 
+/** Hält 5 Würfel und Operationen darauf. */
 public class DiceSet {
-    private final List<Dice> dice = new ArrayList<>();
+    private final Dice[] dice = {
+        new Dice(), new Dice(), new Dice(), new Dice(), new Dice()
+    };
+    private final Random rnd = new Random();
 
-    public DiceSet() {
-        for (int i = 0; i < 5; i++) dice.add(new Dice());
-    }
+    public Dice[] getAll() { return dice; }
 
-    public List<Dice> getDice() {
-        return dice;
-    }
-
-    public int[] getValues() {
-        return dice.stream().mapToInt(Dice::getValue).toArray();
-    }
-
-    public void rollUnheld() {
-        for (Dice dice : dice) {
-            if (!dice.isHeld()) dice.roll();
-        }
+    public int[] values() {
+        int[] v = new int[dice.length];
+        for (int i = 0; i < dice.length; i++) v[i] = dice[i].getValue();
+        return v;
     }
 
     public void resetHolds() {
-        for (Dice dice : dice) {
-            dice.setHeld(false);
-        }
+        for (Dice d : dice) d.setHeld(false);
     }
 
+    /** Leert alle Würfel (value=0) – ohne setValue(0)! */
     public void resetValues() {
-        for (Dice dice : dice) {
-            dice.setValue(0); // Optional: WÃ¼rfel leer darstellen
-        }
+        for (Dice d : dice) d.clear();
     }
 
-    public Dice getDice(int index) {
-        return dice.get(index);
+    /** Würfelt alle nicht gehaltenen Würfel neu (1..6). */
+    public void rollUnheld() {
+        for (Dice d : dice) {
+            if (!d.isHeld()) {
+                d.setValue(1 + rnd.nextInt(6));
+            }
+        }
     }
 }

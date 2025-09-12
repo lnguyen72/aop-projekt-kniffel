@@ -22,18 +22,18 @@ public class PlayerSetupDialog {
             count = Integer.parseInt(input);
             if (count < 1) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(null, "Ungültige Zahl!");
+            JOptionPane.showMessageDialog(null, "Ungueltige Zahl!");
             return askForPlayers();
         }
 
         // Namen abfragen
         for (int i = 1; i <= count; i++) {
             String name = JOptionPane.showInputDialog(null,
-                    "Name für Spieler " + i + ":", "Spielernamen",
+                    "Name fuer Spieler " + i + ":", "Spielernamen",
                     JOptionPane.QUESTION_MESSAGE);
 
-            if (name == null || name.isBlank()) {
-                name = "Spieler" + i; // Fallback
+            if (name == null || name.trim().isEmpty()) {
+                throw new IllegalArgumentException("Player name cannot be empty");
             }
             players.add(new Player(name.trim()));
         }

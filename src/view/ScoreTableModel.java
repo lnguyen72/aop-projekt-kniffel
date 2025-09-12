@@ -21,7 +21,7 @@ public class ScoreTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return players.size() + 1; // +1 für Kategorie-Namen
+        return 1 + players.size();
     }
 
     @Override
@@ -32,16 +32,21 @@ public class ScoreTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
+        if (rowIndex < 0 || rowIndex >= categories.length) return null;
         ScoreCategory category = categories[rowIndex];
         if (columnIndex == 0) {
-            return category.name();
+            return category.getDisplayName();
         }
         Player player = players.get(columnIndex - 1);
-        return player.getScoreSheet().getScore(category);
+        Integer score = player.getScoreSheet().getScore(category);
+        return score == null ? "" : score;
     }
 
-    public ScoreCategory getCategoryAtRow(int rowIndex) {
-        return categories[rowIndex];
+    public ScoreCategory getCategoryAtRow(int row) {
+        if (row < 0 || row >= categories.length) {
+            return null; // verhindert ArrayIndexOutOfBounds(-1)
+        }
+        return categories[row];
     }
 
     public Player getPlayerAtColumn(int columnIndex) {

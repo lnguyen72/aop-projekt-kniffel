@@ -4,173 +4,278 @@ import model.Player;
 import model.ScoreCategory;
 
 import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.List;
 
-public class MainWindow extends JFrame implements GameView {
+/** Hauptfenster (View) – Java 8, MVP, keine externen Libs. */
+public class MainWindow extends JFrame {
 
-    private final JLabel currentPlayerLabel = new JLabel("Aktueller Spieler: ");
+    private static final int DICE_SIZE = 48;
+
+    private final GamePresenter presenter;
+    private final JLabel[] diceLabels = new JLabel[5];
+    private final JTable scoreTable;
+    private final ScoreTableModel scoreTableModel;
+
     private final JButton rollButton = new JButton("Würfeln");
     private final JButton restartButton = new JButton("Neues Spiel");
-    private final JLabel[] diceLabels = new JLabel[5];
 
-    private JTable scoreTable;
-    private ScoreTableModel scoreTableModel;
+    // Turn-UI
+    private final JPanel playerBar = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
+    private final List<JLabel> playerBadges = new ArrayList<JLabel>();
 
-    private GamePresenter presenter;
+    public MainWindow(GamePresenter presenter, ScoreTableModel scoreTableModel) {
+        super("Kniffel");
+        this.presenter = presenter;
+        this.scoreTableModel = scoreTableModel;
+        this.scoreTable = new JTable(scoreTableModel);
 
-    public MainWindow() {
-        setTitle("Kniffel");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(900, 600);
-        setLocationRelativeTo(null);
-
-        initComponents();
+        initFrame();
+        initTopBar();
+        initCenterTable();
+        initActions();
+        initialRefresh();
     }
 
-    private void initComponents() {
-        setLayout(new BorderLayout());
+    /* ---------- Aufbau ---------- */
 
-        //  TopPanel: aktueller Spieler + Würfel
-        JPanel topPanel = new JPanel();
-        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+    private void initFrame() {
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(8, 8));
+        getContentPane().setBackground(new Color(245, 245, 245));
+    }
 
-        currentPlayerLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
-        currentPlayerLabel.setAlignmentX(CENTER_ALIGNMENT);
-        topPanel.add(currentPlayerLabel);
+    private void initTopBar() {
+        JPanel top = new JPanel(new BorderLayout(8, 8));
+        top.setBorder(BorderFactory.createEmptyBorder(8, 8, 0, 8));
 
-        //  Würfelanzeige
-        JPanel dicePanel = new JPanel();
+        // Würfelreihe
+        JPanel dicePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         for (int i = 0; i < diceLabels.length; i++) {
-            final int index = i;
-            diceLabels[i] = new JLabel("[ ]", SwingConstants.CENTER);
-            diceLabels[i].setFont(new Font("SansSerif", Font.PLAIN, 32));
-            diceLabels[i].setOpaque(true);
-            diceLabels[i].setBackground(Color.WHITE);
-
-            diceLabels[i].addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    if (presenter != null) {
-                        presenter.onToggleHoldDie(index);
-                    }
+            JLabel lbl = new JLabel();
+            lbl.setOpaque(true);
+            lbl.setBackground(Color.WHITE);
+            lbl.setHorizontalAlignment(SwingConstants.CENTER);
+            lbl.setVerticalAlignment(SwingConstants.CENTER);
+            lbl.setPreferredSize(new Dimension(DICE_SIZE + 8, DICE_SIZE + 8));
+            final int idx = i;
+            lbl.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            lbl.setToolTipText("Klicken, um Würfel zu halten/freizugeben");
+            lbl.addMouseListener(new MouseAdapter() {
+                @Override public void mouseClicked(MouseEvent e) {
+                    if (!rollButton.isEnabled()) return; // nach Spielende ignorieren
+                    presenter.onToggleHold(idx);
+                    updateDice(presenter.getGame().getDiceValues());
                 }
             });
-            dicePanel.add(diceLabels[i]);
+            diceLabels[i] = lbl;
+            dicePanel.add(lbl);
         }
-        topPanel.add(dicePanel);
-        add(topPanel, BorderLayout.NORTH);
 
-        //  BottomPanel: Roll-Button + Restart-Button
-        JPanel bottomPanel = new JPanel(new BorderLayout());
+        // Spieler-Badges
+        buildPlayerBar();
 
-        rollButton.addActionListener(e -> {
-            if (presenter != null) presenter.onRollDice();
-        });
-        bottomPanel.add(rollButton, BorderLayout.WEST);
+        // Buttons
+        JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        btns.add(rollButton);
+        btns.add(restartButton);
 
-        restartButton.addActionListener(e -> {
-            if (presenter != null) presenter.onRestartGame();
-        });
-        bottomPanel.add(restartButton, BorderLayout.EAST);
+        top.add(dicePanel, BorderLayout.WEST);
+        top.add(playerBar, BorderLayout.CENTER);
+        top.add(btns, BorderLayout.EAST);
 
-        add(bottomPanel, BorderLayout.SOUTH);
+        add(top, BorderLayout.NORTH);
     }
 
-    //  Tabelle initialisieren
-    public void initScoreTable(List<Player> players) {
-        scoreTableModel = new ScoreTableModel(players);
-        scoreTable = new JTable(scoreTableModel);
+    private void buildPlayerBar() {
+        playerBar.removeAll();
+        playerBadges.clear();
+
+        List<Player> players = presenter.getPlayers();
+        for (int i = 0; i < players.size(); i++) {
+            JLabel badge = new JLabel(players.get(i).getName());
+            badge.setOpaque(true);
+            badge.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+            badge.setBackground(new Color(240, 240, 240));
+            badge.setForeground(Color.DARK_GRAY);
+            badge.setFont(badge.getFont().deriveFont(Font.BOLD));
+
+            playerBadges.add(badge);
+            playerBar.add(badge);
+        }
+        updateCurrentPlayerUI();
+    }
+
+    private void initCenterTable() {
+        scoreTable.setRowSelectionAllowed(true);
+        scoreTable.setColumnSelectionAllowed(false);
         scoreTable.setFillsViewportHeight(true);
-        scoreTable.setRowHeight(30);
+        scoreTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        scoreTable.setRowHeight(24);
 
-        // 🔹 Linien aktivieren
-        scoreTable.setShowGrid(true);
-        scoreTable.setGridColor(Color.GRAY);
+        // Aktuellen Spieler farblich markieren (Spalte 1+index)
+        TurnHighlightRenderer r = new TurnHighlightRenderer();
+        scoreTable.setDefaultRenderer(Object.class, r);
+        scoreTable.setDefaultRenderer(Integer.class, r);
 
-        //  Custom Renderer für Zebra-Streifen + Highlight aktueller Spieler
-        scoreTable.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table,
-                                                           Object value,
-                                                           boolean isSelected,
-                                                           boolean hasFocus,
-                                                           int row,
-                                                           int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+        JScrollPane sp = new JScrollPane(scoreTable);
+        sp.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
+        add(sp, BorderLayout.CENTER);
+    }
 
-                if (!isSelected) {
-                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(230, 230, 230));
-                }
+    /* ---------- Aktionen ---------- */
 
-                // Highlight aktuelle Spieler-Spalte
-                if (presenter != null) {
-                    Player current = presenter.getGame().getCurrentPlayer();
-                    if (scoreTableModel.getPlayerAtColumn(column) == current) {
-                        c.setBackground(new Color(200, 255, 200));
-                    }
-                }
-
-                return c;
-            }
+    private void initActions() {
+        rollButton.addActionListener(e -> {
+            presenter.onRoll();
+            updateDice(presenter.getGame().getDiceValues());
         });
 
-        //  MouseListener für Kategorieauswahl
+        restartButton.addActionListener(e -> {
+            presenter.onRestartGame();
+            enableGameUI();
+            updateDice(presenter.getGame().getDiceValues());
+            refreshTable();
+            updateCurrentPlayerUI();
+        });
+
         scoreTable.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent evt) {
-                int row = scoreTable.rowAtPoint(evt.getPoint());
-                int col = scoreTable.columnAtPoint(evt.getPoint());
+            @Override public void mouseClicked(MouseEvent e) {
+                if (!scoreTable.isEnabled()) return; // nach Spielende ignorieren
 
-                if (presenter == null) return;
-                Player current = presenter.getGame().getCurrentPlayer();
+                int row = scoreTable.getSelectedRow();
+                if (row < 0) return; // Klick im Header/außerhalb
+                ScoreCategory cat = scoreTableModel.getCategoryAtRow(row);
+                if (cat == null) return;
 
-                // Nur Klick auf aktuelle Spieler-Spalte erlaubt
-                if (scoreTableModel.getPlayerAtColumn(col) == current) {
-                    ScoreCategory category = scoreTableModel.getCategoryAtRow(row);
-                    presenter.onCategorySelected(category);
+                presenter.onCategorySelected(cat);
+
+                updateDice(presenter.getGame().getDiceValues());
+                refreshTable();
+                updateCurrentPlayerUI();
+
+                // Spielende nach Buchung?
+                if (presenter.isGameOver()) {
+                    showWinnersAndLockUI();
                 }
             }
         });
+    }
 
-        add(new JScrollPane(scoreTable), BorderLayout.CENTER);
-        revalidate();
+    private void initialRefresh() {
+        pack();
+        setLocationByPlatform(true);
+        setMinimumSize(new Dimension(800, 520));
+        setVisible(true);
+        updateDice(presenter.getGame().getDiceValues());
+        updateCurrentPlayerUI();
+    }
+
+    /* ---------- UI-Updates ---------- */
+
+    private void updateDice(int[] diceValues) {
+        for (int i = 0; i < diceLabels.length; i++) {
+            int v = (i < diceValues.length) ? diceValues[i] : 0;
+            boolean held = presenter.isDieHeld(i);
+
+            diceLabels[i].setIcon(new DiceIcon(v, DICE_SIZE, held));
+            diceLabels[i].setBackground(held ? new Color(235, 235, 235) : Color.WHITE);
+            diceLabels[i].setToolTipText(held
+                    ? (v == 0 ? "gehalten (leer)" : "gehalten: " + v)
+                    : (v == 0 ? "leer" : "Wert: " + v));
+        }
         repaint();
     }
 
-    @Override
-    public void updateDice(int[] diceValues) {
-        for (int i = 0; i < diceLabels.length; i++) {
-            diceLabels[i].setText("[" + diceValues[i] + "]");
-            if (presenter != null && presenter.isDieHeld(i)) {
-                diceLabels[i].setBackground(Color.LIGHT_GRAY);
+    private void refreshTable() {
+        ((AbstractTableModel) scoreTable.getModel()).fireTableDataChanged();
+    }
+
+    /** Hebt Badge und Tabellenspalte des aktiven Spielers hervor. */
+    private void updateCurrentPlayerUI() {
+        int active = presenter.getCurrentPlayerIndex();
+        for (int i = 0; i < playerBadges.size(); i++) {
+            JLabel b = playerBadges.get(i);
+            if (i == active) {
+                b.setBackground(new Color(255, 245, 160)); // hellgelb
+                b.setForeground(Color.BLACK);
+                b.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(235, 200, 60)),
+                        BorderFactory.createEmptyBorder(6, 10, 6, 10)
+                ));
             } else {
-                diceLabels[i].setBackground(i % 2 == 0 ? Color.WHITE : new Color(230, 230, 230));
+                b.setBackground(new Color(240, 240, 240));
+                b.setForeground(Color.DARK_GRAY);
+                b.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
             }
         }
+        scoreTable.repaint();
     }
 
-    @Override
-    public void updateScores() {
-        if (scoreTableModel != null) {
-            scoreTableModel.fireTableDataChanged();
+    private void showWinnersAndLockUI() {
+        // Gewinnerliste bauen
+        List<Player> winners = presenter.getWinners();
+        int score = presenter.getWinnerScore();
+
+        StringBuilder sb = new StringBuilder();
+        if (winners.size() == 1) {
+            sb.append("Gewonnen hat: ").append(winners.get(0).getName());
+        } else {
+            sb.append("Unentschieden! Gewinner: ");
+            for (int i = 0; i < winners.size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append(winners.get(i).getName());
+            }
+        }
+        sb.append("\nPunkte: ").append(score);
+
+        JOptionPane.showMessageDialog(this, sb.toString(), "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
+
+        // UI sperren (Roll + Tabelle + Würfel)
+        rollButton.setEnabled(false);
+        scoreTable.setEnabled(false);
+        for (JLabel lbl : diceLabels) lbl.setEnabled(false);
+    }
+
+    private void enableGameUI() {
+        rollButton.setEnabled(true);
+        scoreTable.setEnabled(true);
+        for (JLabel lbl : diceLabels) lbl.setEnabled(true);
+    }
+
+    /* ---------- Renderer ---------- */
+
+    /** Markiert die Spalte des aktiven Spielers dezent. */
+    private class TurnHighlightRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSelected, boolean hasFocus,
+                                                       int row, int column) {
+            Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
+            // Kategorie steht in Spalte 0, Spieler ab Spalte 1
+            int activeCol = 1 + presenter.getCurrentPlayerIndex();
+
+            if (!isSelected) {
+                if (column == activeCol) {
+                    c.setBackground(new Color(255, 249, 205)); // sehr helles Gelb
+                } else {
+                    c.setBackground(Color.WHITE);
+                }
+            }
+            return c;
         }
     }
 
-    @Override
-    public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
-    }
+    /* ---------- Convenience ---------- */
 
-    @Override
-    public void setPresenter(GamePresenter presenter) {
-        this.presenter = presenter;
-    }
-
-    @Override
-    public void setCurrentPlayer(String playerName) {
-        currentPlayerLabel.setText("Aktueller Spieler: " + playerName);
+    /** Factory zum Starten auf dem EDT (optional). */
+    public static void show(GamePresenter presenter, ScoreTableModel model) {
+        SwingUtilities.invokeLater(() -> new MainWindow(presenter, model));
     }
 }

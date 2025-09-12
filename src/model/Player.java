@@ -5,8 +5,8 @@ public class Player {
     private final ScoreSheet scoreSheet;
 
     public Player(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Spielername darf nicht leer sein");
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty");
         }
         this.name = name;
         this.scoreSheet = new ScoreSheet();

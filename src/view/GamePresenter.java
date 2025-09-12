@@ -1,76 +1,53 @@
 package view;
 
-import model.Dice;
+import java.util.List;
+
 import model.Game;
 import model.Player;
 import model.ScoreCategory;
 
+/** Presenter (MVP): verbindet View mit dem Game-Model. */
 public class GamePresenter {
+
     private final Game game;
-    private final GameView view;
 
-    public GamePresenter(Game game, GameView view) {
+    public GamePresenter(Game game) {
         this.game = game;
-        this.view = view;
-        view.setPresenter(this);
-
-        // Beim Start anzeigen, wer anfängt
-        view.setCurrentPlayer(game.getCurrentPlayer().getName());
-        view.updateDice(game.getDiceValues());
-        view.updateScores();
     }
 
-    //  Würfeln
-    public void onRollDice() {
-        try {
-            game.rollDice();
-            view.updateDice(game.getDiceValues());
-        } catch (IllegalStateException ex) {
-            view.showMessage(ex.getMessage());
-        }
-    }
+    public Game getGame() { return game; }
 
-    //  Kategorie eintragen
+    /* Aktionen von der View */
+
+    public void onRoll() { game.roll(); }
+
+    public void onRestartGame() { game.reset(); }
+
     public void onCategorySelected(ScoreCategory category) {
-        try {
-            game.scoreCurrentPlayer(category);
-            view.updateScores(); // Tabelle aktualisieren
-
-            if (game.isGameOver()) {
-                Player winner = game.getWinner();
-                view.showMessage("Spiel vorbei! Gewinner: " + winner.getName() +
-                        " mit " + winner.getTotalScore() + " Punkten.");
-            } else {
-                // Neuen Spieler anzeigen
-                view.setCurrentPlayer(game.getCurrentPlayer().getName());
-            }
-        } catch (Exception ex) {
-            view.showMessage(ex.getMessage());
-        }
+        game.scoreCurrentPlayer(category);
     }
 
-    //  Würfel halten/freigeben
-    public void onToggleHoldDie(int index) {
-        Dice die = game.getDiceSet().getDice(index);
-        die.setHeld(!die.isHeld());
-        view.updateDice(game.getDiceValues());
+    public void onToggleHold(int dieIndex) {
+        game.toggleHold(dieIndex);
     }
 
-    //  Status eines Würfels abfragen
-    public boolean isDieHeld(int index) {
-        return game.getDiceSet().getDice(index).isHeld();
+    /* Status f�r die View */
+
+    public boolean isDieHeld(int dieIndex) {
+        return game.isDieHeld(dieIndex);
     }
 
-    //  Neues Spiel starten
-    public void onRestartGame() {
-        game.reset();
-        view.updateScores();
-        view.updateDice(game.getDiceValues());
-        view.setCurrentPlayer(game.getCurrentPlayer().getName());
-    }
-    
-    public Game getGame() {
-        return game;
+    public int getCurrentPlayerIndex() {
+        return game.getCurrentPlayerIndex();
     }
 
+    public List<Player> getPlayers() {
+        return game.getPlayers();
+    }
+
+    public boolean isGameOver() { return game.isGameOver(); }
+
+    public List<Player> getWinners() { return game.getWinners(); }
+
+    public int getWinnerScore() { return game.getWinnerScore(); }
 }
