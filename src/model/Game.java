@@ -36,6 +36,11 @@ public class Game {
     }
 
     public void scoreCurrentPlayer(ScoreCategory category) {
+        // Prüfen ob bereits gewürfelt wurde
+        if (rollCount == 0) {
+            throw new IllegalStateException("Du musst erst würfeln bevor du Punkte eintragen kannst!");
+        }
+        
         Player p = getCurrentPlayer();
         int points = category.calculatePoints(diceSet.getValues());
         p.getScoreSheet().setScore(category, points);
@@ -57,7 +62,7 @@ public class Game {
                 .orElse(null);
     }
 
-    // ⭐ Alles zurücksetzen
+    //  Alles zurücksetzen
     public void reset() {
         currentPlayerIndex = 0;
         rollCount = 0;
