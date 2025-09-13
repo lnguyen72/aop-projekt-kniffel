@@ -12,7 +12,18 @@ import view.GamePresenter;
 import view.MainWindow;
 import view.ScoreTableModel;
 
+/**
+ * Hauptklasse des Kniffel-Spiels.
+ * Startet die grafische Benutzeroberflaeche und initialisiert das Spiel.
+ */
 public class Main {
+    
+    /**
+     * Einstiegspunkt des Programms.
+     * Startet das Spiel im Event Dispatch Thread.
+     * 
+     * @param args Kommandozeilenargumente (werden nicht verwendet)
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             List<Player> players = askPlayers();
@@ -21,14 +32,18 @@ public class Main {
             }
 
             Game game = new Game(players);
-            ScoreTableModel scoreModel = new ScoreTableModel(players); // ggf. an deinen ctor anpassen
+            ScoreTableModel scoreModel = new ScoreTableModel(players);
             GamePresenter presenter = new GamePresenter(game);
 
             new MainWindow(presenter, scoreModel);
         });
     }
 
-    /** Fragt Anzahl und Namen der Spieler ab. */
+    /**
+     * Fragt die Anzahl und Namen der Spieler ab.
+     * 
+     * @return Liste der Spieler oder null bei Abbruch
+     */
     private static List<Player> askPlayers() {
         int count = 0;
         while (count < 2 || count > 6) {
@@ -37,25 +52,28 @@ public class Main {
                 "Wie viele Spieler? (2–6)",
                 "2"
             );
-            if (input == null) return null; // Abbruch
+            if (input == null) return null; // Abbruch durch Benutzer
             try {
                 count = Integer.parseInt(input.trim());
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+                // Ungueltige Eingabe ignorieren und erneut fragen
+            }
             if (count < 2 || count > 6) {
                 JOptionPane.showMessageDialog(null, "Bitte eine Zahl zwischen 2 und 6 eingeben.");
             }
         }
 
+        // Spielerliste erstellen
         List<Player> players = new ArrayList<Player>(count);
         for (int i = 1; i <= count; i++) {
             String name = null;
             while (name == null || name.trim().isEmpty()) {
                 name = JOptionPane.showInputDialog(
                     null,
-                    "Name für Spieler " + i + ":",
+                    "Name fuer Spieler " + i + ":",
                     "Spieler " + i
                 );
-                if (name == null) return null; // Abbruch
+                if (name == null) return null; // Abbruch durch Benutzer
                 name = name.trim();
             }
             players.add(new Player(name));

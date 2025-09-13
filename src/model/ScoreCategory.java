@@ -1,10 +1,19 @@
 package model;
 
+/**
+ * Enumeration aller verfuegbaren Kniffel-Kategorien.
+ * Definiert die verschiedenen Bewertungsmoeglichkeiten.
+ */
 public enum ScoreCategory {
     EINSEN, ZWEIEN, DREIEN, VIEREN, FUENFEN, SECHSEN,
     DREIERPASCH, VIERERPASCH, FULL_HOUSE,
     KLEINE_STRASSE, GROSSE_STRASSE, KNIFFEL, CHANCE;
 
+    /**
+     * Gibt den deutschen Anzeigenamen der Kategorie zurueck.
+     * 
+     * @return Deutscher Name fuer die Benutzeroberflaeche
+     */
     public String getDisplayName() {
         switch (this) {
             case EINSEN: return "Einser";

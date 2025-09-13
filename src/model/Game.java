@@ -3,6 +3,10 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Hauptklasse des Kniffel-Spiels.
+ * Verwaltet Spieler, Wuerfel, Spielablauf und Punkteberechnung.
+ */
 public class Game {
     private final List<Player> players = new ArrayList<Player>();
     private int currentPlayerIndex = 0;
@@ -19,12 +23,20 @@ public class Game {
        Konstruktoren
     --------------------------------- */
 
-    /** Standard-Konstruktor (z. B. wenn Spieler später hinzugefügt werden). */
+    /**
+     * Standard-Konstruktor (z. B. wenn Spieler später hinzugefügt werden).
+     * Erstellt ein leeres Spiel ohne Spieler.
+     */
     public Game() {
         // Felder sind bereits initialisiert; noch kein Wurf
     }
 
-    /** Komfort-Konstruktor: übernimmt Spieler und macht direkt einen Startwurf. */
+    /**
+     * Komfort-Konstruktor: übernimmt Spieler und macht direkt einen Startwurf.
+     * 
+     * @param players Liste der Spieler (darf nicht null oder leer sein)
+     * @throws IllegalArgumentException wenn die Spielerliste ungueltig ist
+     */
     public Game(List<Player> players) {
         if (players == null || players.isEmpty()) {
             throw new IllegalArgumentException("players must not be null or empty");
@@ -44,36 +56,108 @@ public class Game {
        Zugriff / Status
     --------------------------------- */
 
-    public void addPlayer(Player player) { players.add(player); }
+    /**
+     * Fügt einen Spieler zum Spiel hinzu.
+     * 
+     * @param player Der hinzuzufügende Spieler
+     */
+    public void addPlayer(Player player) { 
+        players.add(player); 
+    }
 
-    public List<Player> getPlayers() { return players; }
+    /**
+     * Gibt alle Spieler zurueck.
+     * 
+     * @return Liste aller Spieler
+     */
+    public List<Player> getPlayers() { 
+        return players; 
+    }
 
-    public Player getCurrentPlayer() { return players.get(currentPlayerIndex); }
+    /**
+     * Gibt den aktuell aktiven Spieler zurueck.
+     * 
+     * @return Aktueller Spieler
+     */
+    public Player getCurrentPlayer() { 
+        return players.get(currentPlayerIndex); 
+    }
 
-    public int getCurrentPlayerIndex() { return currentPlayerIndex; }
+    /**
+     * Gibt den Index des aktuellen Spielers zurueck.
+     * 
+     * @return Index des aktuellen Spielers
+     */
+    public int getCurrentPlayerIndex() { 
+        return currentPlayerIndex; 
+    }
 
-    public boolean canRoll() { return !gameOver && rollCount < 3; }
+    /**
+     * Prueft, ob gewuerfelt werden kann.
+     * 
+     * @return true wenn Spiel nicht beendet und weniger als 3 Wuerfe gemacht
+     */
+    public boolean canRoll() { 
+        return !gameOver && rollCount < 3; 
+    }
 
-    public int[] getDiceValues() { return diceSet.values(); }
+    /**
+     * Gibt die aktuellen Wuerfelwerte zurueck.
+     * 
+     * @return Array mit den Wuerfelwerten
+     */
+    public int[] getDiceValues() { 
+        return diceSet.values(); 
+    }
 
+    /**
+     * Prueft, ob ein bestimmter Wuerfel gehalten wird.
+     * 
+     * @param index Index des Wuerfels (0-4)
+     * @return true wenn gehalten, false sonst
+     */
     public boolean isDiceHeld(int index) {
         if (index < 0 || index >= diceSet.getAll().length) return false;
         return diceSet.getAll()[index].isHeld();
     }
 
-    public boolean isGameOver() { return gameOver; }
+    /**
+     * Prueft, ob das Spiel beendet ist.
+     * 
+     * @return true wenn beendet, false sonst
+     */
+    public boolean isGameOver() { 
+        return gameOver; 
+    }
 
-    /** höchste Punktzahl der Gewinner (bei Gleichstand teilen sich mehrere den Sieg) */
-    public int getWinnerScore() { return winnerScore; }
+    /**
+     * Gibt die hoechste Punktzahl der Gewinner zurueck.
+     * Bei Gleichstand teilen sich mehrere Spieler den Sieg.
+     * 
+     * @return Hoechste Punktzahl
+     */
+    public int getWinnerScore() { 
+        return winnerScore; 
+    }
 
-    /** defensive Kopie der Gewinnerliste */
-    public List<Player> getWinners() { return new ArrayList<Player>(winners); }
+    /**
+     * Gibt eine defensive Kopie der Gewinnerliste zurueck.
+     * 
+     * @return Liste der Gewinner
+     */
+    public List<Player> getWinners() { 
+        return new ArrayList<Player>(winners); 
+    }
 
     /* --------------------------------
        Aktionen
     --------------------------------- */
 
-    /** Halten/Freigeben toggeln. */
+    /**
+     * Schaltet das Halten eines Wuerfels um.
+     * 
+     * @param index Index des Wuerfels (0-4)
+     */
     public void toggleHold(int index) {
         if (gameOver) return;
         if (index < 0 || index >= diceSet.getAll().length) return;
@@ -81,7 +165,11 @@ public class Game {
         d.setHeld(!d.isHeld());
     }
 
-    /** Würfelt alle nicht gehaltenen; erhöht Wurfzähler. */
+    /**
+     * Wuerfelt alle nicht gehaltenen Wuerfel und erhoeht den Wurfzaehler.
+     * 
+     * @return true wenn erfolgreich gewuerfelt, false wenn nicht erlaubt
+     */
     public boolean roll() {
         if (!canRoll()) return false;
         diceSet.rollUnheld();
@@ -89,7 +177,13 @@ public class Game {
         return true;
     }
 
-    /** Kategorie buchen – NICHT überschreiben – danach ggf. Spielende prüfen. */
+    /**
+     * Bucht eine Kategorie fuer den aktuellen Spieler.
+     * Ueberschreibt keine bereits gesetzten Kategorien.
+     * Prueft nach der Buchung, ob das Spiel beendet ist.
+     * 
+     * @param category Die zu buchende Kategorie
+     */
     public void scoreCurrentPlayer(ScoreCategory category) {
         if (gameOver) return;
 
@@ -97,10 +191,12 @@ public class Game {
         ScoreSheet sheet = getCurrentPlayer().getScoreSheet();
         if (sheet.getScore(category) != null) return;
 
-        // nur werten, wenn wirklich 5 Würfel-Ergebnisse da sind
+        // nur werten, wenn wirklich 5 Wuerfel-Ergebnisse da sind
         int[] valsArr = diceSet.values();
         int filled = 0;
-        for (int v : valsArr) if (v != 0) filled++;
+        for (int v : valsArr) {
+            if (v != 0) filled++;
+        }
         if (filled != 5) return;
 
         List<Integer> vals = new ArrayList<Integer>(5);
@@ -109,16 +205,19 @@ public class Game {
         int points = calculator.calculateScore(category, vals);
         sheet.setScore(category, points);
 
-        // Prüfen, ob jetzt alle Felder aller Spieler belegt sind
+        // Pruefen, ob jetzt alle Felder aller Spieler belegt sind
         if (checkAndFinalizeIfGameOver()) {
             return; // nichts mehr tun
         }
 
-        // sonst: Nächster Spieler + Auto-Wurf
+        // sonst: Naechster Spieler + Auto-Wurf
         nextPlayerAndAutoRoll();
     }
 
-    /** Spiel komplett zurücksetzen und mit Startwurf beginnen. */
+    /**
+     * Setzt das Spiel komplett zurueck und beginnt mit einem Startwurf.
+     * Alle Punkte werden geloescht und das Spiel startet neu.
+     */
     public void reset() {
         gameOver = false;
         winners.clear();
@@ -126,7 +225,9 @@ public class Game {
 
         currentPlayerIndex = 0;
         rollCount = 0;
-        for (Player p : players) p.getScoreSheet().clear();
+        for (Player p : players) {
+            p.getScoreSheet().clear();
+        }
         diceSet.resetHolds();
         diceSet.resetValues();
         diceSet.rollUnheld();   // Auto-Wurf zum Start
@@ -137,17 +238,25 @@ public class Game {
        Internes
     --------------------------------- */
 
-    /** Wechselt zum nächsten Spieler, leert + würfelt automatisch. */
+    /**
+     * Wechselt zum naechsten Spieler und wuerfelt automatisch.
+     * Setzt alle Wuerfel zurueck und macht einen neuen Wurf.
+     */
     private void nextPlayerAndAutoRoll() {
         rollCount = 0;
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         diceSet.resetHolds();
         diceSet.resetValues();   // => value=0 (clear)
-        diceSet.rollUnheld();    // sofort würfeln
+        diceSet.rollUnheld();    // sofort wuerfeln
         rollCount = 1;
     }
 
-    /** Prüft, ob alle Felder belegt sind; falls ja, setzt gameOver + Gewinnerliste. */
+    /**
+     * Prueft, ob alle Felder belegt sind.
+     * Falls ja, wird das Spiel beendet und die Gewinner ermittelt.
+     * 
+     * @return true wenn Spiel beendet, false sonst
+     */
     private boolean checkAndFinalizeIfGameOver() {
         for (Player p : players) {
             ScoreSheet s = p.getScoreSheet();
@@ -176,7 +285,12 @@ public class Game {
         return true;
     }
 
-    /** Summiert alle gesetzten Scores eines Sheets. */
+    /**
+     * Summiert alle gesetzten Punkte eines Punkteblatts.
+     * 
+     * @param sheet Das zu bewertende Punkteblatt
+     * @return Gesamtpunktzahl
+     */
     private static int totalScore(ScoreSheet sheet) {
         int sum = 0;
         for (ScoreCategory c : ScoreCategory.values()) {

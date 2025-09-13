@@ -6,10 +6,19 @@ import model.ScoreCategory;
 import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
+/**
+ * Tabellenmodell fuer die Anzeige der Punkte.
+ * Verwaltet die Darstellung der Spieler und Kategorien in einer Tabelle.
+ */
 public class ScoreTableModel extends AbstractTableModel {
     private final List<Player> players;
     private final ScoreCategory[] categories = ScoreCategory.values();
 
+    /**
+     * Erstellt ein neues ScoreTableModel.
+     * 
+     * @param players Liste der Spieler
+     */
     public ScoreTableModel(List<Player> players) {
         this.players = players;
     }
@@ -42,6 +51,12 @@ public class ScoreTableModel extends AbstractTableModel {
         return score == null ? "" : score;
     }
 
+    /**
+     * Gibt die Kategorie fuer eine bestimmte Zeile zurueck.
+     * 
+     * @param row Zeilenindex
+     * @return Kategorie oder null bei ungueltigem Index
+     */
     public ScoreCategory getCategoryAtRow(int row) {
         if (row < 0 || row >= categories.length) {
             return null; // verhindert ArrayIndexOutOfBounds(-1)
@@ -49,6 +64,12 @@ public class ScoreTableModel extends AbstractTableModel {
         return categories[row];
     }
 
+    /**
+     * Gibt den Spieler fuer eine bestimmte Spalte zurueck.
+     * 
+     * @param columnIndex Spaltenindex
+     * @return Spieler oder null fuer die Kategorie-Spalte
+     */
     public Player getPlayerAtColumn(int columnIndex) {
         if (columnIndex == 0) return null;
         return players.get(columnIndex - 1);

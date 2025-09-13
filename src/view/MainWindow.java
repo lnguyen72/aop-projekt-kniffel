@@ -12,7 +12,11 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Hauptfenster (View) – Java 8, MVP, keine externen Libs. */
+/**
+ * Hauptfenster des Kniffel-Spiels.
+ * Implementiert die grafische Benutzeroberflaeche mit MVP-Pattern.
+ * Verwendet Java 8 und keine externen Bibliotheken.
+ */
 public class MainWindow extends JFrame {
 
     private static final int DICE_SIZE = 48;
@@ -29,6 +33,12 @@ public class MainWindow extends JFrame {
     private final JPanel playerBar = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
     private final List<JLabel> playerBadges = new ArrayList<JLabel>();
 
+    /**
+     * Erstellt das Hauptfenster.
+     * 
+     * @param presenter Der GamePresenter fuer die Logik
+     * @param scoreTableModel Das Tabellenmodell fuer die Punkte
+     */
     public MainWindow(GamePresenter presenter, ScoreTableModel scoreTableModel) {
         super("Kniffel");
         this.presenter = presenter;
@@ -44,17 +54,23 @@ public class MainWindow extends JFrame {
 
     /* ---------- Aufbau ---------- */
 
+    /**
+     * Initialisiert das Hauptfenster.
+     */
     private void initFrame() {
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
         getContentPane().setBackground(new Color(245, 245, 245));
     }
 
+    /**
+     * Initialisiert die obere Leiste mit Wuerfeln, Spielern und Buttons.
+     */
     private void initTopBar() {
         JPanel top = new JPanel(new BorderLayout(8, 8));
         top.setBorder(BorderFactory.createEmptyBorder(8, 8, 0, 8));
 
-        // Würfelreihe
+        // Wuerfelreihe
         JPanel dicePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         for (int i = 0; i < diceLabels.length; i++) {
             JLabel lbl = new JLabel();
@@ -65,7 +81,7 @@ public class MainWindow extends JFrame {
             lbl.setPreferredSize(new Dimension(DICE_SIZE + 8, DICE_SIZE + 8));
             final int idx = i;
             lbl.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            lbl.setToolTipText("Klicken, um Würfel zu halten/freizugeben");
+            lbl.setToolTipText("Klicken, um Wuerfel zu halten/freizugeben");
             lbl.addMouseListener(new MouseAdapter() {
                 @Override public void mouseClicked(MouseEvent e) {
                     if (!rollButton.isEnabled()) return; // nach Spielende ignorieren
@@ -92,6 +108,9 @@ public class MainWindow extends JFrame {
         add(top, BorderLayout.NORTH);
     }
 
+    /**
+     * Baut die Spieler-Badge-Leiste auf.
+     */
     private void buildPlayerBar() {
         playerBar.removeAll();
         playerBadges.clear();
@@ -111,6 +130,9 @@ public class MainWindow extends JFrame {
         updateCurrentPlayerUI();
     }
 
+    /**
+     * Initialisiert die Punkte-Tabelle in der Mitte.
+     */
     private void initCenterTable() {
         scoreTable.setRowSelectionAllowed(true);
         scoreTable.setColumnSelectionAllowed(false);
@@ -130,6 +152,9 @@ public class MainWindow extends JFrame {
 
     /* ---------- Aktionen ---------- */
 
+    /**
+     * Initialisiert alle Event-Handler fuer Buttons und Tabelle.
+     */
     private void initActions() {
         rollButton.addActionListener(e -> {
             presenter.onRoll();
@@ -167,6 +192,9 @@ public class MainWindow extends JFrame {
         });
     }
 
+    /**
+     * Führt die initiale Aktualisierung der UI durch.
+     */
     private void initialRefresh() {
         pack();
         setLocationByPlatform(true);
@@ -178,6 +206,11 @@ public class MainWindow extends JFrame {
 
     /* ---------- UI-Updates ---------- */
 
+    /**
+     * Aktualisiert die Anzeige der Wuerfel.
+     * 
+     * @param diceValues Array mit den Wuerfelwerten
+     */
     private void updateDice(int[] diceValues) {
         for (int i = 0; i < diceLabels.length; i++) {
             int v = (i < diceValues.length) ? diceValues[i] : 0;
@@ -192,11 +225,16 @@ public class MainWindow extends JFrame {
         repaint();
     }
 
+    /**
+     * Aktualisiert die Punkte-Tabelle.
+     */
     private void refreshTable() {
         ((AbstractTableModel) scoreTable.getModel()).fireTableDataChanged();
     }
 
-    /** Hebt Badge und Tabellenspalte des aktiven Spielers hervor. */
+    /**
+     * Hebt Badge und Tabellenspalte des aktiven Spielers hervor.
+     */
     private void updateCurrentPlayerUI() {
         int active = presenter.getCurrentPlayerIndex();
         for (int i = 0; i < playerBadges.size(); i++) {
@@ -217,6 +255,9 @@ public class MainWindow extends JFrame {
         scoreTable.repaint();
     }
 
+    /**
+     * Zeigt die Gewinner an und sperrt die UI.
+     */
     private void showWinnersAndLockUI() {
         // Gewinnerliste bauen
         List<Player> winners = presenter.getWinners();
@@ -236,12 +277,15 @@ public class MainWindow extends JFrame {
 
         JOptionPane.showMessageDialog(this, sb.toString(), "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
 
-        // UI sperren (Roll + Tabelle + Würfel)
+        // UI sperren (Roll + Tabelle + Wuerfel)
         rollButton.setEnabled(false);
         scoreTable.setEnabled(false);
         for (JLabel lbl : diceLabels) lbl.setEnabled(false);
     }
 
+    /**
+     * Aktiviert die Spielelemente der UI.
+     */
     private void enableGameUI() {
         rollButton.setEnabled(true);
         scoreTable.setEnabled(true);
@@ -250,7 +294,9 @@ public class MainWindow extends JFrame {
 
     /* ---------- Renderer ---------- */
 
-    /** Markiert die Spalte des aktiven Spielers dezent. */
+    /**
+     * Markiert die Spalte des aktiven Spielers dezent.
+     */
     private class TurnHighlightRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
@@ -274,7 +320,12 @@ public class MainWindow extends JFrame {
 
     /* ---------- Convenience ---------- */
 
-    /** Factory zum Starten auf dem EDT (optional). */
+    /**
+     * Factory-Methode zum Starten auf dem Event Dispatch Thread.
+     * 
+     * @param presenter Der GamePresenter
+     * @param model Das ScoreTableModel
+     */
     public static void show(GamePresenter presenter, ScoreTableModel model) {
         SwingUtilities.invokeLater(() -> new MainWindow(presenter, model));
     }
