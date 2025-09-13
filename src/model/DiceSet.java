@@ -2,7 +2,7 @@ package model;
 
 import java.util.Random;
 
-/** Hält 5 Würfel und Operationen darauf. */
+/** Haelt 5 Wuerfel und Operationen darauf. */
 public class DiceSet {
     private final Dice[] dice = {
         new Dice(), new Dice(), new Dice(), new Dice(), new Dice()
@@ -21,12 +21,12 @@ public class DiceSet {
         for (Dice d : dice) d.setHeld(false);
     }
 
-    /** Leert alle Würfel (value=0) – ohne setValue(0)! */
+    /** Leert alle Wuerfel (value=0)  ohne setValue(0)! */
     public void resetValues() {
         for (Dice d : dice) d.clear();
     }
 
-    /** Würfelt alle nicht gehaltenen Würfel neu (1..6). */
+    /** Wuerfelt alle nicht gehaltenen Wuerfel neu (1..6). */
     public void rollUnheld() {
         for (Dice d : dice) {
             if (!d.isHeld()) {

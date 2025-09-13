@@ -5,7 +5,6 @@ public enum ScoreCategory {
     DREIERPASCH, VIERERPASCH, FULL_HOUSE,
     KLEINE_STRASSE, GROSSE_STRASSE, KNIFFEL, CHANCE;
 
-    /** Anzeigename ohne Umlaute (ASCII-tauglich). */
     public String getDisplayName() {
         switch (this) {
             case EINSEN: return "Einser";

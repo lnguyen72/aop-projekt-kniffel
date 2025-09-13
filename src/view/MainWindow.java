@@ -22,7 +22,7 @@ public class MainWindow extends JFrame {
     private final JTable scoreTable;
     private final ScoreTableModel scoreTableModel;
 
-    private final JButton rollButton = new JButton("Würfeln");
+    private final JButton rollButton = new JButton("Wuerfeln");
     private final JButton restartButton = new JButton("Neues Spiel");
 
     // Turn-UI

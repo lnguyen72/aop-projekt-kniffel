@@ -56,7 +56,7 @@ public class Game {
 
     public int[] getDiceValues() { return diceSet.values(); }
 
-    public boolean isDieHeld(int index) {
+    public boolean isDiceHeld(int index) {
         if (index < 0 || index >= diceSet.getAll().length) return false;
         return diceSet.getAll()[index].isHeld();
     }

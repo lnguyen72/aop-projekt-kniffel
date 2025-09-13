@@ -31,10 +31,10 @@ public class GamePresenter {
         game.toggleHold(dieIndex);
     }
 
-    /* Status für die View */
+    /* Status fuer die View */
 
     public boolean isDieHeld(int dieIndex) {
-        return game.isDieHeld(dieIndex);
+        return game.isDiceHeld(dieIndex);
     }
 
     public int getCurrentPlayerIndex() {

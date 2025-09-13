@@ -33,7 +33,7 @@ public class PlayerSetupDialog {
                     JOptionPane.QUESTION_MESSAGE);
 
             if (name == null || name.trim().isEmpty()) {
-                throw new IllegalArgumentException("Player name cannot be empty");
+                throw new IllegalArgumentException("Spieler muss einen Namen haben");
             }
             players.add(new Player(name.trim()));
         }

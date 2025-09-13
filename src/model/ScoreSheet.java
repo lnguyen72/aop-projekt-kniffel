@@ -18,12 +18,12 @@ public class ScoreSheet {
         return scores.containsKey(category);
     }
 
-    // Prüfen, ob alle Kategorien gefüllt sind
+    // Pruefen, ob alle Kategorien gefuellt sind
     public boolean isFull() {
         return scores.size() == ScoreCategory.values().length;
     }
 
-    // Alles löschen (für Restart)
+    // Alles loeschen (für Restart)
     public void clear() {
         scores.clear();
     }

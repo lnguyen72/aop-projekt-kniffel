@@ -2,7 +2,7 @@ package model;
 
 import java.util.Random;
 
-/** Single die. value==0 means "clear/not rolled". */
+/** Single dice. value==0 means "clear/not rolled". */
 public class Dice {
     private final Random random = new Random();
     private int value;       // 0..6 (0 = leer)
@@ -26,7 +26,7 @@ public class Dice {
     public boolean isHeld() { return held; }
     public void setHeld(boolean held) { this.held = held; }
 
-    /** Leert den Würfel (ohne Validierung) und hebt das Halten auf. */
+    /** Leert den Wuerfel (ohne Validierung) und hebt das Halten auf. */
     public void clear() {
         this.value = 0;
         this.held = false;

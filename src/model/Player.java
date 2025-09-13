@@ -6,7 +6,7 @@ public class Player {
 
     public Player(String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Player name cannot be empty");
+            throw new IllegalArgumentException("Spieler muss einen Namen haben");
         }
         this.name = name;
         this.scoreSheet = new ScoreSheet();
