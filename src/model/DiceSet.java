@@ -60,8 +60,8 @@ public class DiceSet {
     public void rollUnheld() {
         for (Dice d : dice) {
             if (!d.isHeld()) {
-                d.setValue(1 + rnd.nextInt(6));
+                d.roll();
             }
         }
-    }
+    }    
 }

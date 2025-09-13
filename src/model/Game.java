@@ -165,17 +165,38 @@ public class Game {
         d.setHeld(!d.isHeld());
     }
 
-    /**
-     * Wuerfelt alle nicht gehaltenen Wuerfel und erhoeht den Wurfzaehler.
-     * 
-     * @return true wenn erfolgreich gewuerfelt, false wenn nicht erlaubt
-     */
     public boolean roll() {
         if (!canRoll()) return false;
+    
+        // Debug: Eingabe neuer Werte vor dem Wurf
+        if (Dice.isDebugMode()) {
+            String input = javax.swing.JOptionPane.showInputDialog(
+                null,
+                "Debug-Modus aktiv: Gib 5 Würfelwerte ein (z.B. 1,2,3,4,5):",
+                "Debug-Wurf",
+                javax.swing.JOptionPane.PLAIN_MESSAGE
+            );
+    
+            if (input != null && !input.trim().isEmpty()) {
+                String[] parts = input.split(",");
+                List<Integer> values = new ArrayList<>();
+                for (String p : parts) {
+                    try {
+                        int v = Integer.parseInt(p.trim());
+                        if (v >= 1 && v <= 6) values.add(v);
+                    } catch (NumberFormatException ignored) {}
+                }
+                if (!values.isEmpty()) {
+                    Dice.setDebugValues(values);
+                }
+            }
+        }
+    
+        // Würfel setzen / würfeln
         diceSet.rollUnheld();
         rollCount = Math.max(1, rollCount + 1);
         return true;
-    }
+    }    
 
     /**
      * Bucht eine Kategorie fuer den aktuellen Spieler.
