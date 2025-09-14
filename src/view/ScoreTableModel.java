@@ -13,6 +13,8 @@ import java.util.List;
 public class ScoreTableModel extends AbstractTableModel {
     private final List<Player> players;
     private final ScoreCategory[] categories = ScoreCategory.values();
+    private static final long serialVersionUID = 1L;
+
 
     /**
      * Erstellt ein neues ScoreTableModel.

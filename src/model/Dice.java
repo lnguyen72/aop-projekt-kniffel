@@ -16,7 +16,6 @@ public class Dice {
     private static boolean debugMode = false;       // globaler Schalter
     private static List<Integer> debugValues = null; // vorgegebene Werte
     private static int debugIndex = 0;              // Position in debugValues
-    private boolean debugFixed = false;             // ob dieser Würfel fixiert ist
 
     /**
      * Wuerfelt den Wuerfel, falls er nicht gehalten wird.
@@ -28,7 +27,6 @@ public class Dice {
 
         if (debugMode && debugValues != null && debugIndex < debugValues.size()) {
             value = debugValues.get(debugIndex++);
-            debugFixed = true; // fixieren, damit kein Zufall mehr überschreibt
             return;
         }
 
@@ -40,7 +38,6 @@ public class Dice {
     public void setValue(int value) {
         if (value < 1 || value > 6) throw new IllegalArgumentException("Wert muss zwischen 1 und 6 sein");
         this.value = value;
-        if (debugMode) debugFixed = true;
     }
 
     public boolean isHeld() { return held; }
@@ -50,7 +47,7 @@ public class Dice {
     public void clear() {
         this.value = 0;
         this.held = false;
-        this.debugFixed = false;
+    //    this.debugFixed = false;
     }
 
     public static void setDebugMode(boolean enabled) {

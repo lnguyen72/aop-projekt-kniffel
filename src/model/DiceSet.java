@@ -1,6 +1,5 @@
 package model;
 
-import java.util.Random;
 
 /**
  * Verwaltet einen Satz von 5 Wuerfeln und deren Operationen.
@@ -10,7 +9,6 @@ public class DiceSet {
     private final Dice[] dice = {
         new Dice(), new Dice(), new Dice(), new Dice(), new Dice()
     };
-    private final Random rnd = new Random();
 
     /**
      * Gibt alle Wuerfel als Array zurueck.

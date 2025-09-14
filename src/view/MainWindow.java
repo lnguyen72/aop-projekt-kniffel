@@ -5,12 +5,12 @@ import model.ScoreCategory;
 
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Hauptfenster des Kniffel-Spiels.
@@ -25,6 +25,7 @@ public class MainWindow extends JFrame {
     private final JLabel[] diceLabels = new JLabel[5];
     private final JTable scoreTable;
     private final ScoreTableModel scoreTableModel;
+    private static final long serialVersionUID = 1L;
 
     private final JButton rollButton = new JButton("Wuerfeln");
     private final JButton restartButton = new JButton("Neues Spiel");
@@ -35,7 +36,7 @@ public class MainWindow extends JFrame {
 
     /**
      * Erstellt das Hauptfenster.
-     * 
+     *
      * @param presenter Der GamePresenter fuer die Logik
      * @param scoreTableModel Das Tabellenmodell fuer die Punkte
      */
@@ -54,18 +55,12 @@ public class MainWindow extends JFrame {
 
     /* ---------- Aufbau ---------- */
 
-    /**
-     * Initialisiert das Hauptfenster.
-     */
     private void initFrame() {
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
         getContentPane().setBackground(new Color(245, 245, 245));
     }
 
-    /**
-     * Initialisiert die obere Leiste mit Wuerfeln, Spielern und Buttons.
-     */
     private void initTopBar() {
         JPanel top = new JPanel(new BorderLayout(8, 8));
         top.setBorder(BorderFactory.createEmptyBorder(8, 8, 0, 8));
@@ -84,7 +79,7 @@ public class MainWindow extends JFrame {
             lbl.setToolTipText("Klicken, um Wuerfel zu halten/freizugeben");
             lbl.addMouseListener(new MouseAdapter() {
                 @Override public void mouseClicked(MouseEvent e) {
-                    if (!rollButton.isEnabled()) return; // nach Spielende ignorieren
+                    if (!rollButton.isEnabled()) return;
                     presenter.onToggleHold(idx);
                     updateDice(presenter.getGame().getDiceValues());
                 }
@@ -108,9 +103,6 @@ public class MainWindow extends JFrame {
         add(top, BorderLayout.NORTH);
     }
 
-    /**
-     * Baut die Spieler-Badge-Leiste auf.
-     */
     private void buildPlayerBar() {
         playerBar.removeAll();
         playerBadges.clear();
@@ -130,9 +122,6 @@ public class MainWindow extends JFrame {
         updateCurrentPlayerUI();
     }
 
-    /**
-     * Initialisiert die Punkte-Tabelle in der Mitte.
-     */
     private void initCenterTable() {
         scoreTable.setRowSelectionAllowed(true);
         scoreTable.setColumnSelectionAllowed(false);
@@ -140,8 +129,8 @@ public class MainWindow extends JFrame {
         scoreTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         scoreTable.setRowHeight(24);
 
-        // Aktuellen Spieler farblich markieren (Spalte 1+index)
-        TurnHighlightRenderer r = new TurnHighlightRenderer();
+        // Renderer für die aktive Spieler-Spalte
+        TurnHighlightRenderer r = new TurnHighlightRenderer(presenter);
         scoreTable.setDefaultRenderer(Object.class, r);
         scoreTable.setDefaultRenderer(Integer.class, r);
 
@@ -152,9 +141,6 @@ public class MainWindow extends JFrame {
 
     /* ---------- Aktionen ---------- */
 
-    /**
-     * Initialisiert alle Event-Handler fuer Buttons und Tabelle.
-     */
     private void initActions() {
         rollButton.addActionListener(e -> {
             presenter.onRoll();
@@ -171,10 +157,10 @@ public class MainWindow extends JFrame {
 
         scoreTable.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) {
-                if (!scoreTable.isEnabled()) return; // nach Spielende ignorieren
+                if (!scoreTable.isEnabled()) return;
 
                 int row = scoreTable.getSelectedRow();
-                if (row < 0) return; // Klick im Header/außerhalb
+                if (row < 0) return;
                 ScoreCategory cat = scoreTableModel.getCategoryAtRow(row);
                 if (cat == null) return;
 
@@ -184,7 +170,6 @@ public class MainWindow extends JFrame {
                 refreshTable();
                 updateCurrentPlayerUI();
 
-                // Spielende nach Buchung?
                 if (presenter.isGameOver()) {
                     showWinnersAndLockUI();
                 }
@@ -192,9 +177,6 @@ public class MainWindow extends JFrame {
         });
     }
 
-    /**
-     * Führt die initiale Aktualisierung der UI durch.
-     */
     private void initialRefresh() {
         pack();
         setLocationByPlatform(true);
@@ -206,11 +188,6 @@ public class MainWindow extends JFrame {
 
     /* ---------- UI-Updates ---------- */
 
-    /**
-     * Aktualisiert die Anzeige der Wuerfel.
-     * 
-     * @param diceValues Array mit den Wuerfelwerten
-     */
     private void updateDice(int[] diceValues) {
         for (int i = 0; i < diceLabels.length; i++) {
             int v = (i < diceValues.length) ? diceValues[i] : 0;
@@ -225,22 +202,16 @@ public class MainWindow extends JFrame {
         repaint();
     }
 
-    /**
-     * Aktualisiert die Punkte-Tabelle.
-     */
     private void refreshTable() {
         ((AbstractTableModel) scoreTable.getModel()).fireTableDataChanged();
     }
 
-    /**
-     * Hebt Badge und Tabellenspalte des aktiven Spielers hervor.
-     */
     private void updateCurrentPlayerUI() {
         int active = presenter.getCurrentPlayerIndex();
         for (int i = 0; i < playerBadges.size(); i++) {
             JLabel b = playerBadges.get(i);
             if (i == active) {
-                b.setBackground(new Color(255, 245, 160)); // hellgelb
+                b.setBackground(new Color(255, 245, 160));
                 b.setForeground(Color.BLACK);
                 b.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(new Color(235, 200, 60)),
@@ -255,77 +226,44 @@ public class MainWindow extends JFrame {
         scoreTable.repaint();
     }
 
-    /**
-     * Zeigt die Gewinner an und sperrt die UI.
-     */
     private void showWinnersAndLockUI() {
-        // Gewinnerliste bauen
         List<Player> winners = presenter.getWinners();
         int score = presenter.getWinnerScore();
 
-        StringBuilder sb = new StringBuilder();
-        if (winners.size() == 1) {
-            sb.append("Gewonnen hat: ").append(winners.get(0).getName());
-        } else {
-            sb.append("Unentschieden! Gewinner: ");
-            for (int i = 0; i < winners.size(); i++) {
-                if (i > 0) sb.append(", ");
-                sb.append(winners.get(i).getName());
-            }
-        }
-        sb.append("\nPunkte: ").append(score);
+        String message = buildWinnerMessage(winners, score);
+        JOptionPane.showMessageDialog(this, message, "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
 
-        JOptionPane.showMessageDialog(this, sb.toString(), "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
-
-        // UI sperren (Roll + Tabelle + Wuerfel)
-        rollButton.setEnabled(false);
-        scoreTable.setEnabled(false);
-        for (JLabel lbl : diceLabels) lbl.setEnabled(false);
+        lockUI();
     }
 
-    /**
-     * Aktiviert die Spielelemente der UI.
-     */
+    private String buildWinnerMessage(List<Player> winners, int score) {
+        String winnerNames = winners.size() == 1
+                ? winners.get(0).getName()
+                        : winners.stream()
+                                 .map(Player::getName)
+                                 .collect(Collectors.joining(", "));
+
+        String prefix = winners.size() == 1 ? "Gewonnen hat: " : "Unentschieden! Gewinner: ";
+        return prefix + winnerNames + "\nPunkte: " + score;
+    }
+
+    private void lockUI() {
+        rollButton.setEnabled(false);
+        scoreTable.setEnabled(false);
+        for (JLabel lbl : diceLabels) {
+            lbl.setEnabled(false);
+        }
+    }
+
+
     private void enableGameUI() {
         rollButton.setEnabled(true);
         scoreTable.setEnabled(true);
         for (JLabel lbl : diceLabels) lbl.setEnabled(true);
     }
 
-    /* ---------- Renderer ---------- */
-
-    /**
-     * Markiert die Spalte des aktiven Spielers dezent.
-     */
-    private class TurnHighlightRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value,
-                                                       boolean isSelected, boolean hasFocus,
-                                                       int row, int column) {
-            Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-
-            // Kategorie steht in Spalte 0, Spieler ab Spalte 1
-            int activeCol = 1 + presenter.getCurrentPlayerIndex();
-
-            if (!isSelected) {
-                if (column == activeCol) {
-                    c.setBackground(new Color(255, 249, 205)); // sehr helles Gelb
-                } else {
-                    c.setBackground(Color.WHITE);
-                }
-            }
-            return c;
-        }
-    }
-
     /* ---------- Convenience ---------- */
 
-    /**
-     * Factory-Methode zum Starten auf dem Event Dispatch Thread.
-     * 
-     * @param presenter Der GamePresenter
-     * @param model Das ScoreTableModel
-     */
     public static void show(GamePresenter presenter, ScoreTableModel model) {
         SwingUtilities.invokeLater(() -> new MainWindow(presenter, model));
     }

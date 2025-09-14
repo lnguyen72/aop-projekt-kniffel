@@ -177,8 +177,8 @@ public class Game {
                 javax.swing.JOptionPane.PLAIN_MESSAGE
             );
     
-            if (input != null && !input.trim().isEmpty()) {
-                String[] parts = input.split(",");
+        if (input != null && !input.trim().isEmpty()) {
+            String[] parts = input.split(",");
                 List<Integer> values = new ArrayList<>();
                 for (String p : parts) {
                     try {
